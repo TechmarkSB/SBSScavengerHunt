@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Portrait Gallery Scavenger Hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #E8A838;
+    --gold-light: #F5D590;
+    --navy: #1B2A4A;
+    --navy-light: #2D4470;
+    --cream: #FFF8ED;
+    --cream-dark: #F0E6D3;
+    --coral: #E86B5A;
+    --coral-light: #F09E93;
+    --green: #4A9B7F;
+    --green-light: #7CC4AC;
+    --purple: #7B6BA5;
+    --shadow: rgba(27, 42, 74, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* INTRO SCREEN */
+  .intro-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: 
+      radial-gradient(circle at 20% 80%, var(--gold-light) 0%, transparent 40%),
+      radial-gradient(circle at 80% 20%, var(--coral-light) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, var(--cream) 0%, var(--cream-dark) 100%);
+  }
+
+  .intro-icon {
+    font-size: 4rem;
+    margin-bottom: 0.5rem;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .intro-screen h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+  }
+
+  .intro-screen .subtitle {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    color: var(--navy-light);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    opacity: 0.7;
+  }
+
+  .team-input-wrapper {
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 1.5rem;
+  }
+
+  .team-input-wrapper label {
+    display: block;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--navy);
+  }
+
+  .team-input-wrapper input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 3px solid var(--gold);
+    border-radius: 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--navy);
+    background: white;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .team-input-wrapper input:focus {
+    border-color: var(--coral);
+  }
+
+  .team-input-wrapper input::placeholder {
+    color: var(--cream-dark);
+  }
+
+  .start-btn {
+    background: var(--gold);
+    color: white;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 1rem 3rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(232, 168, 56, 0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .start-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 8px rgba(232, 168, 56, 0.3);
+  }
+
+  .intro-note {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--navy-light);
+    opacity: 0.5;
+    max-width: 280px;
+    line-height: 1.4;
+  }
+
+  /* HUNT SCREEN */
+  .hunt-screen { display: none; }
+  .hunt-screen.active { display: block; }
+  .intro-screen.hidden { display: none; }
+
+  /* HEADER */
+  .hunt-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    padding: 1rem 1.25rem 0.85rem;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+
+  .hunt-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .team-name-display {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--gold-light);
+  }
+
+  .progress-count {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: white;
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--navy-light);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--coral));
+    border-radius: 10px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+  }
+
+  /* ITEM LIST */
+  .hunt-list {
+    padding: 1rem 1rem 6rem;
+  }
+
+  .hunt-item {
+    background: white;
+    border-radius: 18px;
+    padding: 1.1rem 1.15rem;
+    margin-bottom: 0.85rem;
+    box-shadow: 0 2px 10px var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hunt-item.completed {
+    background: linear-gradient(135deg, #F0FFF6, #E8F8F0);
+    border: 2px solid var(--green-light);
+  }
+
+  .hunt-item.completed .item-number {
+    background: var(--green);
+  }
+
+  .item-top-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .item-number {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: var(--navy);
+    color: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .item-number.star {
+    background: var(--gold);
+    font-size: 1rem;
+  }
+
+  .item-text {
+    flex: 1;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--navy);
+  }
+
+  .item-hint {
+    display: block;
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: var(--navy-light);
+    opacity: 0.6;
+    margin-top: 0.3rem;
+    font-weight: 400;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.85rem;
+    padding-left: 2.6rem;
+  }
+
+  .photo-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1rem;
+    border: 2.5px dashed var(--gold);
+    background: var(--cream);
+    color: var(--navy);
+    border-radius: 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .photo-btn:active {
+    transform: scale(0.95);
+    background: var(--gold-light);
+  }
+
+  .photo-btn.has-photo {
+    border-style: solid;
+    border-color: var(--green);
+    background: var(--green-light);
+    color: white;
+  }
+
+  .photo-preview {
+    margin-top: 0.75rem;
+    padding-left: 2.6rem;
+    display: none;
+  }
+
+  .photo-preview.visible { display: block; }
+
+  .photo-preview img {
+    width: 100%;
+    max-width: 280px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px var(--shadow);
+  }
+
+  .photo-remove {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--coral);
+    font-weight: 600;
+    background: none;
+    border: none;
+    font-family: 'Fredoka', sans-serif;
+    cursor: pointer;
+    padding: 0.25rem 0;
+  }
+
+  /* CHECK BUTTON */
+  .check-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 2.5px solid var(--cream-dark);
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .check-btn.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .check-btn svg {
+    width: 18px;
+    height: 18px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .check-btn.checked svg {
+    opacity: 1;
+  }
+
+  /* HIDDEN FILE INPUT */
+  input[type="file"] { display: none; }
+
+  /* SHARE FAB */
+  .share-fab {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.25rem;
+    background: var(--coral);
+    color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 4px 20px rgba(232, 107, 90, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 200;
+    transition: transform 0.15s;
+  }
+
+  .share-fab:active { transform: scale(0.9); }
+
+  .share-fab svg { width: 26px; height: 26px; }
+
+  /* COLLAGE OVERLAY */
+  .collage-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(27, 42, 74, 0.85);
+    z-index: 300;
+    padding: 1rem;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 2rem;
+  }
+
+  .collage-overlay.active {
+    display: flex;
+  }
+
+  .collage-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+
+  .collage-card h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.25rem;
+    color: var(--navy);
+  }
+
+  .collage-card .collage-subtitle {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--navy-light);
+    opacity: 0.6;
+    margin-bottom: 1rem;
+  }
+
+  .collage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+
+  .collage-grid img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .collage-grid .empty-slot {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--cream-dark);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    opacity: 0.4;
+  }
+
+  .collage-stats {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--green);
+    margin-bottom: 1rem;
+  }
+
+  .collage-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .collage-btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 50px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s;
+  }
+
+  .collage-btn:active { transform: scale(0.95); }
+
+  .collage-btn.primary {
+    background: var(--gold);
+    color: white;
+    box-shadow: 0 3px 12px rgba(232, 168, 56, 0.35);
+  }
+
+  .collage-btn.secondary {
+    background: var(--cream);
+    color: var(--navy);
+    border: 2px solid var(--cream-dark);
+  }
+
+  .collage-close {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: white;
+    opacity: 0.6;
+    background: none;
+    border: none;
+    font-family: 'Fredoka', sans-serif;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  /* CELEBRATION */
+  .celebration {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    pointer-events: none;
+  }
+
+  .celebration.active {
+    display: block;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: fall 3s ease-in forwards;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* CANVAS for share image (hidden) */
+  #shareCanvas { display: none; }
+
+  /* Item 15 special styling */
+  .hunt-item.favorite-item {
+    background: linear-gradient(135deg, #FFF8ED, #FFF0D4);
+    border: 2px solid var(--gold);
+  }
+
+  .hunt-item.favorite-item.completed {
+    background: linear-gradient(135deg, #FFF8ED, #F0FFF6);
+    border: 2px solid var(--green);
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div class="intro-screen" id="introScreen">
+  <div class="intro-icon">🖼️</div>
+  <h1>Portrait Gallery<br>Scavenger Hunt</h1>
+  <p class="subtitle">National Portrait Gallery, Washington DC</p>
+
+  <div class="team-input-wrapper">
+    <label for="teamName">What's your team name?</label>
+    <input type="text" id="teamName" placeholder="e.g. The Art Sharks" maxlength="24" autocomplete="off">
+  </div>
+
+  <button class="start-btn" id="startBtn" onclick="startHunt()">LET'S GO!</button>
+
+  <p class="intro-note">Your photos save to this phone automatically. Nothing uploads anywhere.</p>
+</div>
+
+<!-- HUNT SCREEN -->
+<div class="hunt-screen" id="huntScreen">
+  <div class="hunt-header">
+    <div class="hunt-header-top">
+      <span class="team-name-display" id="teamDisplay"></span>
+      <span class="progress-count" id="progressCount">0 / 15</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="hunt-list" id="huntList"></div>
+
+  <button class="share-fab" onclick="openCollage()" title="Share your hunt">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+  </button>
+</div>
+
+<!-- COLLAGE OVERLAY -->
+<div class="collage-overlay" id="collageOverlay">
+  <div class="collage-card">
+    <h2 id="collageTeamName"></h2>
+    <p class="collage-subtitle">Portrait Gallery Scavenger Hunt</p>
+    <div class="collage-grid" id="collageGrid"></div>
+    <div class="collage-stats" id="collageStats"></div>
+    <div class="collage-actions">
+      <button class="collage-btn primary" onclick="shareCollage()">📤 Share</button>
+      <button class="collage-btn secondary" onclick="downloadCollage()">💾 Save</button>
+    </div>
+  </div>
+  <button class="collage-close" onclick="closeCollage()">tap to close</button>
+</div>
+
+<!-- CELEBRATION -->
+<div class="celebration" id="celebration"></div>
+
+<!-- HIDDEN CANVAS -->
+<canvas id="shareCanvas"></canvas>
+
+<script>
+const ITEMS = [
+  {
+    num: 1,
+    text: "Find the portrait of Barack Obama by Kehinde Wiley. What's growing all around him?",
+    hint: "Take a team photo with it!",
+    needsPhoto: true
+  },
+  {
+    num: 2,
+    text: "In the American Winners gallery, find someone who competed in the Olympics. What sport did they play?",
+    hint: "Snap their portrait!",
+    needsPhoto: true
+  },
+  {
+    num: 3,
+    text: "Find the Abraham Lincoln portrait by W.F.K. Travers. Is Lincoln taller than your whole team stacked up?",
+    hint: "Stand next to it for a photo!",
+    needsPhoto: true
+  },
+  {
+    num: 4,
+    text: "In the Struggle for Justice gallery, find someone you've heard of before.",
+    hint: "Take a photo and be ready to tell us one thing about them.",
+    needsPhoto: true
+  },
+  {
+    num: 5,
+    text: "Find the most surprising or weirdest portrait in the Outwin 2025 exhibit.",
+    hint: "Photo it! Be ready to explain why you picked it.",
+    needsPhoto: true
+  },
+  {
+    num: 6,
+    text: "Find a portrait of a performer (singer, dancer, actor — not an athlete) in American Winners.",
+    hint: "Who is it?",
+    needsPhoto: true
+  },
+  {
+    num: 7,
+    text: "Find a portrait where the artist used something other than paint.",
+    hint: "What did they use instead?",
+    needsPhoto: true
+  },
+  {
+    num: 8,
+    text: "Find someone in a portrait wearing a hat. What kind of hat is it?",
+    hint: "",
+    needsPhoto: true
+  },
+  {
+    num: 9,
+    text: "Find the biggest painting you can in the whole museum.",
+    hint: "Stand in front of it for a scale photo!",
+    needsPhoto: true
+  },
+  {
+    num: 10,
+    text: "Look UP! Find the most beautiful ceiling or skylight in the building.",
+    hint: "Photograph it!",
+    needsPhoto: true
+  },
+  {
+    num: 11,
+    text: "Find a portrait where the person looks like they're keeping a secret.",
+    hint: "",
+    needsPhoto: true
+  },
+  {
+    num: 12,
+    text: "Find a portrait of someone from before the year 1800 in Out of Many.",
+    hint: "How can you tell it's old?",
+    needsPhoto: true
+  },
+  {
+    num: 13,
+    text: "Find a portrait that uses a color you wouldn't expect.",
+    hint: "What color, and why is it weird?",
+    needsPhoto: true
+  },
+  {
+    num: 14,
+    text: "Take a team photo in the Kogod Courtyard under the glass canopy.",
+    hint: "",
+    needsPhoto: true
+  },
+  {
+    num: 15,
+    text: "TEAM FAVORITE: Go back to the one portrait your whole team agrees is the best in the museum.",
+    hint: "Take your best team photo with it. Be ready to tell everyone why!",
+    needsPhoto: true,
+    isFavorite: true
+  }
+];
+
+let state = {
+  teamName: '',
+  completed: {},
+  photos: {}
+};
+
+// Load state
+function loadState() {
+  try {
+    const saved = localStorage.getItem('npg-hunt-state');
+    if (saved) {
+      state = JSON.parse(saved);
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('npg-hunt-state', JSON.stringify(state));
+  } catch(e) {
+    console.warn('Could not save state', e);
+  }
+}
+
+function startHunt() {
+  const nameInput = document.getElementById('teamName');
+  const name = nameInput.value.trim() || 'Team Awesome';
+  state.teamName = name;
+  saveState();
+  showHunt();
+}
+
+function showHunt() {
+  document.getElementById('introScreen').classList.add('hidden');
+  document.getElementById('huntScreen').classList.add('active');
+  document.getElementById('teamDisplay').textContent = '🎨 ' + state.teamName;
+  renderItems();
+  updateProgress();
+}
+
+function renderItems() {
+  const list = document.getElementById('huntList');
+  list.innerHTML = '';
+
+  ITEMS.forEach((item, idx) => {
+    const isCompleted = !!state.completed[idx];
+    const hasPhoto = !!state.photos[idx];
+
+    const div = document.createElement('div');
+    div.className = 'hunt-item' + (isCompleted ? ' completed' : '') + (item.isFavorite ? ' favorite-item' : '');
+    div.id = 'item-' + idx;
+
+    div.innerHTML = `
+      <div class="item-top-row">
+        <div class="item-number ${item.isFavorite ? 'star' : ''}">${item.isFavorite ? '★' : item.num}</div>
+        <div class="item-text">
+          ${item.text}
+          ${item.hint ? '<span class="item-hint">' + item.hint + '</span>' : ''}
+        </div>
+        <button class="check-btn ${isCompleted ? 'checked' : ''}" onclick="toggleComplete(${idx})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="item-actions">
+        <button class="photo-btn ${hasPhoto ? 'has-photo' : ''}" onclick="triggerPhoto(${idx})">
+          ${hasPhoto ? '✅ Retake Photo' : '📸 Take Photo'}
+        </button>
+        <input type="file" accept="image/*" capture="environment" id="fileInput-${idx}" onchange="handlePhoto(${idx}, event)">
+      </div>
+      <div class="photo-preview ${hasPhoto ? 'visible' : ''}" id="preview-${idx}">
+        ${hasPhoto ? `<img src="${state.photos[idx]}" alt="Photo for item ${item.num}"><br><button class="photo-remove" onclick="removePhoto(${idx})">remove photo</button>` : ''}
+      </div>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+function triggerPhoto(idx) {
+  document.getElementById('fileInput-' + idx).click();
+}
+
+function handlePhoto(idx, event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  // Resize to save localStorage space
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const MAX = 800;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+      else { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+      state.photos[idx] = dataUrl;
+      if (!state.completed[idx]) {
+        state.completed[idx] = true;
+      }
+      saveState();
+      renderItems();
+      updateProgress();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(idx) {
+  delete state.photos[idx];
+  saveState();
+  renderItems();
+}
+
+function toggleComplete(idx) {
+  state.completed[idx] = !state.completed[idx];
+  saveState();
+  renderItems();
+  updateProgress();
+
+  // Check if all done
+  const count = Object.values(state.completed).filter(Boolean).length;
+  if (count === ITEMS.length) {
+    celebrate();
+  }
+}
+
+function updateProgress() {
+  const count = Object.values(state.completed).filter(Boolean).length;
+  const total = ITEMS.length;
+  document.getElementById('progressCount').textContent = count + ' / ' + total;
+  document.getElementById('progressFill').style.width = (count / total * 100) + '%';
+}
+
+function celebrate() {
+  const el = document.getElementById('celebration');
+  el.classList.add('active');
+  const colors = ['#E8A838', '#E86B5A', '#4A9B7F', '#7B6BA5', '#F5D590', '#F09E93'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * 2 + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.width = (6 + Math.random() * 8) + 'px';
+    c.style.height = (6 + Math.random() * 8) + 'px';
+    el.appendChild(c);
+  }
+  setTimeout(() => {
+    el.classList.remove('active');
+    el.innerHTML = '';
+  }, 4500);
+}
+
+// COLLAGE
+function openCollage() {
+  const overlay = document.getElementById('collageOverlay');
+  const grid = document.getElementById('collageGrid');
+  const stats = document.getElementById('collageStats');
+
+  document.getElementById('collageTeamName').textContent = '🎨 ' + state.teamName;
+
+  grid.innerHTML = '';
+  let photoCount = 0;
+
+  ITEMS.forEach((item, idx) => {
+    if (state.photos[idx]) {
+      const img = document.createElement('img');
+      img.src = state.photos[idx];
+      img.alt = 'Item ' + item.num;
+      grid.appendChild(img);
+      photoCount++;
+    }
+  });
+
+  if (photoCount === 0) {
+    grid.innerHTML = '<div class="empty-slot">📸</div><div class="empty-slot">📸</div><div class="empty-slot">📸</div>';
+  }
+
+  const completedCount = Object.values(state.completed).filter(Boolean).length;
+  stats.textContent = completedCount + ' of ' + ITEMS.length + ' found · ' + photoCount + ' photos taken';
+
+  overlay.classList.add('active');
+}
+
+function closeCollage() {
+  document.getElementById('collageOverlay').classList.remove('active');
+}
+
+async function buildCollageCanvas() {
+  const canvas = document.getElementById('shareCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const photos = [];
+  ITEMS.forEach((item, idx) => {
+    if (state.photos[idx]) photos.push(state.photos[idx]);
+  });
+
+  const cols = 3;
+  const rows = Math.max(1, Math.ceil(photos.length / cols));
+  const thumbSize = 300;
+  const pad = 12;
+  const headerH = 140;
+  const footerH = 60;
+
+  canvas.width = cols * thumbSize + (cols + 1) * pad;
+  canvas.height = headerH + rows * thumbSize + (rows + 1) * pad + footerH;
+
+  // Background
+  ctx.fillStyle = '#FFF8ED';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Header
+  ctx.fillStyle = '#1B2A4A';
+  ctx.font = 'bold 36px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🖼️ ' + state.teamName, canvas.width / 2, 55);
+
+  ctx.fillStyle = '#2D4470';
+  ctx.font = 'italic 20px serif';
+  ctx.fillText('Portrait Gallery Scavenger Hunt', canvas.width / 2, 85);
+
+  const completedCount = Object.values(state.completed).filter(Boolean).length;
+  ctx.fillStyle = '#4A9B7F';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(completedCount + ' of 15 found · ' + photos.length + ' photos', canvas.width / 2, 120);
+
+  // Photos
+  const loadedImages = await Promise.all(photos.map(src => {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }));
+
+  loadedImages.forEach((img, i) => {
+    if (!img) return;
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = pad + col * (thumbSize + pad);
+    const y = headerH + pad + row * (thumbSize + pad);
+
+    // Rounded rect clip
+    const r = 16;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + thumbSize - r, y);
+    ctx.quadraticCurveTo(x + thumbSize, y, x + thumbSize, y + r);
+    ctx.lineTo(x + thumbSize, y + thumbSize - r);
+    ctx.quadraticCurveTo(x + thumbSize, y + thumbSize, x + thumbSize - r, y + thumbSize);
+    ctx.lineTo(x + r, y + thumbSize);
+    ctx.quadraticCurveTo(x, y + thumbSize, x, y + thumbSize - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.clip();
+
+    // Cover crop
+    const aspect = img.width / img.height;
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (aspect > 1) { sx = (img.width - img.height) / 2; sw = img.height; }
+    else { sy = (img.height - img.width) / 2; sh = img.width; }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, thumbSize, thumbSize);
+    ctx.restore();
+  });
+
+  // Footer
+  ctx.fillStyle = '#2D4470';
+  ctx.globalAlpha = 0.4;
+  ctx.font = '16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('National Portrait Gallery · Washington, DC', canvas.width / 2, canvas.height - 22);
+  ctx.globalAlpha = 1;
+}
+
+async function shareCollage() {
+  await buildCollageCanvas();
+  const canvas = document.getElementById('shareCanvas');
+
+  canvas.toBlob(async (blob) => {
+    if (navigator.share && navigator.canShare) {
+      const file = new File([blob], state.teamName.replace(/\s+/g, '-') + '-scavenger-hunt.jpg', { type: 'image/jpeg' });
+      try {
+        await navigator.share({
+          title: state.teamName + ' - Scavenger Hunt',
+          text: 'Check out our Portrait Gallery Scavenger Hunt!',
+          files: [file]
+        });
+      } catch(e) {
+        // User cancelled or not supported, fall back to download
+        downloadBlob(blob);
+      }
+    } else {
+      downloadBlob(blob);
+    }
+  }, 'image/jpeg', 0.9);
+}
+
+async function downloadCollage() {
+  await buildCollageCanvas();
+  const canvas = document.getElementById('shareCanvas');
+  canvas.toBlob((blob) => downloadBlob(blob), 'image/jpeg', 0.9);
+}
+
+function downloadBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (state.teamName || 'team').replace(/\s+/g, '-') + '-scavenger-hunt.jpg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded', () => {
+  if (loadState() && state.teamName) {
+    showHunt();
+  }
+
+  // Allow resetting by long-pressing team name
+  document.getElementById('teamDisplay')?.addEventListener('dblclick', () => {
+    if (confirm('Reset the entire scavenger hunt? This will erase all photos and progress.')) {
+      localStorage.removeItem('npg-hunt-state');
+      state = { teamName: '', completed: {}, photos: {} };
+      document.getElementById('huntScreen').classList.remove('active');
+      document.getElementById('introScreen').classList.remove('hidden');
+      document.getElementById('teamName').value = '';
+    }
+  });
+});
+</script>
+</body>
+</html>
